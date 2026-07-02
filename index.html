@@ -1310,7 +1310,8 @@ async function submitOrderIn(id){
   try{
     const res=await gasCall({action:'update',data:payload});
     if(res.ok){
-      writeLog('in',it,'+'+qty+unit+(newLocStr?' → '+newLocStr:''));
+      const logIt={code:it.code,name:(it.supply_name||it.name||''),unit:unit};
+      writeLog('in',logIt,'+'+qty+unit+(newLocStr?' → '+newLocStr:''));
       localStorage.removeItem(CACHE_KEY);
       delete orderNewLocMap[id];
       await loadData(false);
@@ -1837,7 +1838,7 @@ async function submitInExist(){
   if(newLocStr!==null)payload.loc=newLocStr;
   try{
     const res=await gasCall({action:'update',data:payload});
-    if(res.ok){localStorage.removeItem(CACHE_KEY);await loadData(false);writeLog('in',it,'+'+qty+getUnit(it)+(payload.loc?' → '+payload.loc:''));toast('✓ 入庫：'+it.code+' +'+qty+getUnit(it));goHome();}
+    if(res.ok){writeLog('in',it,'+'+qty+getUnit(it)+(payload.loc?' → '+payload.loc:''));localStorage.removeItem(CACHE_KEY);await loadData(false);toast('✓ 入庫：'+it.code+' +'+qty+getUnit(it));goHome();}
     else{errEl.textContent='失敗: '+(res.error||'不明');errEl.style.display='';}
   }catch(e){errEl.textContent='通信エラー: '+e.message;errEl.style.display='';}
   btn.disabled=false;btn.textContent='✓ 入庫する';
@@ -1881,7 +1882,7 @@ async function submitOut(){
 
   try{
     const res=await gasCall({action:'update',data:payload});
-    if(res.ok){localStorage.removeItem(CACHE_KEY);await loadData(false);writeLog('out',it,'−'+qty+getUnit(it));toast('✓ 出庫：'+it.code+' −'+qty+getUnit(it));goHome();}
+    if(res.ok){writeLog('out',it,'−'+qty+getUnit(it));localStorage.removeItem(CACHE_KEY);await loadData(false);toast('✓ 出庫：'+it.code+' −'+qty+getUnit(it));goHome();}
     else{errEl.textContent='失敗: '+(res.error||'不明');errEl.style.display='';}
   }catch(e){errEl.textContent='通信エラー: '+e.message;errEl.style.display='';}
   btn.disabled=false;btn.textContent='✓ 出庫する';
@@ -2018,16 +2019,12 @@ async function loadHistory(){
 
 // 操作ログを記録する関数
 async function writeLog(type, it, detail){
-  const now=new Date();
-  const datetime=now.getFullYear()+'/'+(now.getMonth()+1).toString().padStart(2,'0')+'/'+now.getDate().toString().padStart(2,'0')+' '+now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
-  const log={
-    type,
-    datetime,
-    code:it.code||'',
-    name:(it.supply_name||it.name||''),
-    detail
-  };
   try{
+    const now=new Date();
+    const datetime=now.getFullYear()+'/'+(now.getMonth()+1).toString().padStart(2,'0')+'/'+now.getDate().toString().padStart(2,'0')+' '+now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+    const code=(it&&it.code)||'';
+    const name=(it&&(it.supply_name||it.name||it.unit||''))||'';
+    const log={type,datetime,code,name,detail:detail||''};
     await gasCall({action:'addLog',data:log});
   }catch(e){
     console.warn('ログ記録失敗:', e.message);
