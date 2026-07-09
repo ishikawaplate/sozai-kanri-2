@@ -301,13 +301,24 @@ header h1{font-size:15px;font-weight:700;flex:1}
       <div class="fg"><label>商品名 *</label><input type="text" id="edit-name"></div>
       <div class="frow">
         <div class="fg"><label>サイズ</label>
-          <select id="edit-size"><option>１×２</option><option>３×６</option><option>４×８</option><option>その他</option></select>
+          <select id="edit-size"><option>１×２</option><option>３×６</option><option>４×８</option><option>1000L</option><option>その他</option></select>
         </div>
         <div class="fg"><label>カラー</label>
-          <select id="edit-color"><option>透明</option><option>黒</option><option>グレー</option><option>白</option><option>白吹き</option><option>その他</option></select>
+          <select id="edit-color"><option>透明</option><option>黒</option><option>グレー</option><option>白</option><option>白吹き</option><option>青</option><option>その他</option></select>
         </div>
       </div>
     </div>
+      <div class="fg">
+        <label>形状</label>
+        <div style="display:flex;gap:10px">
+          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:13px">
+            <input type="radio" name="edit-shape" id="edit-shape-flat" value="平板" checked style="width:auto"> 平板
+          </label>
+          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:13px">
+            <input type="radio" name="edit-shape" id="edit-shape-round" value="丸棒" style="width:auto"> 丸棒
+          </label>
+        </div>
+      </div>
     <div class="fg">
       <label>保管場所 <span style="font-size:10px;color:var(--text-3)">（複数可）</span></label>
       <div class="loc-list" id="edit-loc-list"></div>
@@ -399,11 +410,16 @@ header h1{font-size:15px;font-weight:700;flex:1}
         <label>材質コード *</label>
         <select id="n-mat" onchange="updateCP()">
           <option value="">選択...</option>
-          <option value="A">A — PET</option><option value="B">B — 塩ビ / 制電塩ビ</option>
-          <option value="C">C — PC / 制電PC / 難燃PC</option><option value="D">D — アクリル / 積層板 / その他</option>
+          <option value="A">A — PET</option>
+          <option value="B">B — 塩ビ / 制電塩ビ</option>
+          <option value="C">C — PC / 制電PC / 難燃PC</option>
+          <option value="D">D — アクリル / 積層板 / その他</option>
+          <option value="E">E — POM</option>
+          <option value="F">F — PTFE</option>
+          <option value="G">G — MCナイロン</option>
           <option value="X">X — 新材質（自由入力）</option>
         </select>
-        <div class="hint">A=PET B=塩ビ系 C=PC系 D=その他</div>
+        <div class="hint">A=PET B=塩ビ C=PC D=アクリル E=POM F=PTFE G=MCナイロン</div>
       </div>
       <div class="fg">
         <label>板厚コード *</label>
@@ -413,6 +429,11 @@ header h1{font-size:15px;font-weight:700;flex:1}
           <option value="02">02 — 2mm</option><option value="03">03 — 3mm</option>
           <option value="05">05 — 5mm</option><option value="08">08 — 8mm</option>
           <option value="10">10 — 10mm</option><option value="15">15 — 15mm</option>
+          <option value="D10">∅10</option><option value="D20">∅20</option>
+          <option value="D30">∅30</option><option value="D40">∅40</option>
+          <option value="D50">∅50</option><option value="D60">∅60</option>
+          <option value="D70">∅70</option><option value="D80">∅80</option>
+          <option value="D90">∅90</option><option value="D100">∅100</option>
           <option value="XX">XX — その他</option>
         </select>
       </div>
@@ -424,10 +445,21 @@ header h1{font-size:15px;font-weight:700;flex:1}
     <div class="fg"><label>商品名（材質詳細） *</label><input type="text" id="n-name" placeholder="例: 制電塩ビ、難燃PC、PET"></div>
     <div class="frow">
       <div class="fg"><label>サイズ</label>
-        <select id="n-size"><option>１×２</option><option>３×６</option><option>４×８</option><option>その他</option></select>
+        <select id="n-size"><option>１×２</option><option>３×６</option><option>４×８</option><option>1000L</option><option>その他</option></select>
       </div>
       <div class="fg"><label>カラー</label>
-        <select id="n-color"><option>透明</option><option>黒</option><option>グレー</option><option>白</option><option>白吹き</option><option>その他</option></select>
+        <select id="n-color"><option>透明</option><option>黒</option><option>グレー</option><option>白</option><option>白吹き</option><option>青</option><option>その他</option></select>
+      </div>
+    </div>
+    <div class="fg">
+      <label>形状</label>
+      <div style="display:flex;gap:10px">
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:13px">
+          <input type="radio" name="n-shape" id="n-shape-flat" value="平板" checked style="width:auto"> 平板
+        </label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:13px">
+          <input type="radio" name="n-shape" id="n-shape-round" value="丸棒" style="width:auto"> 丸棒
+        </label>
       </div>
     </div>
     <div class="fg">
@@ -1355,11 +1387,14 @@ function findDuplicates(code,color,name,type){
 }
 function getNewSheetData(){
   const dept=selectedDeptNew,m=document.getElementById('n-mat').value,t=document.getElementById('n-thk').value;
+  const shapeEl=document.querySelector('input[name="n-shape"]:checked');
+  const shape=shapeEl?shapeEl.value:'平板';
   return{dept,m,t,code:dept+'-'+m+'-'+t,name:document.getElementById('n-name').value.trim(),
     size:document.getElementById('n-size').value,color:document.getElementById('n-color').value,
+    shape,
     loc:locsToString(newLocEntries),stock:parseInt(document.getElementById('n-qty').value)||0,
     min_stock:parseInt(document.getElementById('n-min').value)||1,
-    note:document.getElementById('n-note').value.trim(),item_type:'sheet',unit:'枚'};
+    note:document.getElementById('n-note').value.trim(),item_type:'sheet',unit:shape==='丸棒'?'本':'枚'};
 }
 function getNewSupplyData(){
   const dept=selectedDeptSupply;
@@ -1446,20 +1481,33 @@ function openEditModal(id){
           <option value="B"${matCode==='B'?' selected':''}>B — 塩ビ / 制電塩ビ</option>
           <option value="C"${matCode==='C'?' selected':''}>C — PC系</option>
           <option value="D"${matCode==='D'?' selected':''}>D — アクリル / その他</option>
+          <option value="E"${matCode==='E'?' selected':''}>E — POM</option>
+          <option value="F"${matCode==='F'?' selected':''}>F — PTFE</option>
+          <option value="G"${matCode==='G'?' selected':''}>G — MCナイロン</option>
           <option value="X"${matCode==='X'?' selected':''}>X — 新材質</option>
         </select>
       </div>
       <div class="fg"><label>板厚コード</label>
         <select id="edit-thk" onchange="updateEditCP()">
-          <option value="01"${thkCode==='01'?' selected':''}>01</option>
-          <option value="015"${thkCode==='015'?' selected':''}>015</option>
-          <option value="02"${thkCode==='02'?' selected':''}>02</option>
-          <option value="03"${thkCode==='03'?' selected':''}>03</option>
-          <option value="05"${thkCode==='05'?' selected':''}>05</option>
-          <option value="08"${thkCode==='08'?' selected':''}>08</option>
-          <option value="10"${thkCode==='10'?' selected':''}>10</option>
-          <option value="15"${thkCode==='15'?' selected':''}>15</option>
-          <option value="XX"${thkCode==='XX'?' selected':''}>XX</option>
+          <option value="01"${thkCode==='01'?' selected':''}>01 — 1mm</option>
+          <option value="015"${thkCode==='015'?' selected':''}>015 — 1.5mm</option>
+          <option value="02"${thkCode==='02'?' selected':''}>02 — 2mm</option>
+          <option value="03"${thkCode==='03'?' selected':''}>03 — 3mm</option>
+          <option value="05"${thkCode==='05'?' selected':''}>05 — 5mm</option>
+          <option value="08"${thkCode==='08'?' selected':''}>08 — 8mm</option>
+          <option value="10"${thkCode==='10'?' selected':''}>10 — 10mm</option>
+          <option value="15"${thkCode==='15'?' selected':''}>15 — 15mm</option>
+          <option value="D10"${thkCode==='D10'?' selected':''}>∅10</option>
+          <option value="D20"${thkCode==='D20'?' selected':''}>∅20</option>
+          <option value="D30"${thkCode==='D30'?' selected':''}>∅30</option>
+          <option value="D40"${thkCode==='D40'?' selected':''}>∅40</option>
+          <option value="D50"${thkCode==='D50'?' selected':''}>∅50</option>
+          <option value="D60"${thkCode==='D60'?' selected':''}>∅60</option>
+          <option value="D70"${thkCode==='D70'?' selected':''}>∅70</option>
+          <option value="D80"${thkCode==='D80'?' selected':''}>∅80</option>
+          <option value="D90"${thkCode==='D90'?' selected':''}>∅90</option>
+          <option value="D100"${thkCode==='D100'?' selected':''}>∅100</option>
+          <option value="XX"${thkCode==='XX'?' selected':''}>XX — その他</option>
         </select>
       </div>
     </div>
@@ -1470,6 +1518,9 @@ function openEditModal(id){
     document.getElementById('edit-name').value=it.name||'';
     const sz=document.getElementById('edit-size');[...sz.options].forEach(o=>o.selected=o.value===it.size);
     const cl=document.getElementById('edit-color');[...cl.options].forEach(o=>o.selected=o.value===it.color);
+    // 形状の復元
+    const shapeVal=it.shape||'平板';
+    document.querySelectorAll('input[name="edit-shape"]').forEach(r=>r.checked=(r.value===shapeVal));
   } else {
     document.getElementById('edit-supply-name').value=it.supply_name||it.name||'';
     document.getElementById('edit-supply-cat').value=it.supply_cat||'';
@@ -1508,8 +1559,11 @@ async function submitEdit(){
     if(!name){errEl.textContent='商品名を入力してください';errEl.style.display='';btn.disabled=false;btn.textContent='✓ 保存する';return;}
     const mat=(document.getElementById('edit-mat')||{}).value||'';
     const thk=(document.getElementById('edit-thk')||{}).value||'';
+    const editShapeEl=document.querySelector('input[name="edit-shape"]:checked');
+    const editShape=editShapeEl?editShapeEl.value:'平板';
     payload={...payload,name,code:selectedDeptEdit+'-'+mat+'-'+thk,
-      size:document.getElementById('edit-size').value,color:document.getElementById('edit-color').value};
+      size:document.getElementById('edit-size').value,color:document.getElementById('edit-color').value,
+      shape:editShape,unit:editShape==='丸棒'?'本':'枚'};
   }
   try{
     const res=await gasCall({action:'update',data:payload});
