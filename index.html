@@ -1102,9 +1102,29 @@ function jsonp(url){
     document.head.appendChild(script);
   });
 }
+/* ====== プレハブ共通ログイン（2026/12/09） ====== */
+const HUB_URL='https://ishikawaplate.github.io/';
+function hubToken(){try{return sessionStorage.getItem('plateHubToken')||'';}catch(e){return '';}}
+function showHubBlock(expired){
+  try{localStorage.removeItem(CACHE_KEY);}catch(e){}
+  items=[];
+  if(document.getElementById('hub-block'))return;
+  const d=document.createElement('div');d.id='hub-block';
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:#e6dbf5;display:flex;align-items:center;justify-content:center;padding:20px';
+  d.innerHTML='<div style="background:#fff;border-radius:16px;padding:28px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 8px 30px rgba(80,40,120,.18)">'
+    +'<div style="font-size:18px;font-weight:700;color:#6b3fa0;margin-bottom:12px">素材在庫管理</div>'
+    +'<div style="font-size:14px;line-height:1.7;color:#333;margin-bottom:20px">'
+    +(expired?'ログインの有効期限が切れました。<br>プレハブからもう一度開いてください。':'このアプリはプレハブ（石川プレートハブ）から開いてください。')
+    +'</div><a href="'+HUB_URL+'" style="display:inline-block;background:#6b3fa0;color:#fff;text-decoration:none;font-weight:700;padding:12px 28px;border-radius:10px">プレハブを開く</a></div>';
+  document.body.appendChild(d);
+}
 async function gasCall(params){
+  const t=hubToken();
+  if(!t){showHubBlock(false);throw new Error('プレハブから開いてください');}
   const qs=Object.entries(params).map(([k,v])=>k+'='+encodeURIComponent(typeof v==='object'?JSON.stringify(v):v)).join('&');
-  return jsonp(GAS_URL+'?'+qs);
+  const res=await jsonp(GAS_URL+'?'+qs+'&hub='+encodeURIComponent(t));
+  if(res&&res.error==='hub'){showHubBlock(true);throw new Error('ログインの有効期限切れ');}
+  return res;
 }
 
 /* ====== キャッシュ付きデータ読込 ====== */
@@ -2085,7 +2105,7 @@ async function writeLog(type, it, detail){
   }
 }
 
-loadData(false);
+if(hubToken())loadData(false);else showHubBlock(false);
 </script>
 </body>
 </html>
